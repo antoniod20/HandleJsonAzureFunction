@@ -1,11 +1,54 @@
 # AppSettings ⇄ Azure Environment Variables
 
-Pagina statica (un solo `index.html`, nessuna dipendenza) per convertire:
+[![Test](https://github.com/antoniod20/HandleJsonAzureFunction/actions/workflows/test.yml/badge.svg)](https://github.com/antoniod20/HandleJsonAzureFunction/actions/workflows/test.yml)
 
-- **JSON → Env**: `appsettings.json` / `local.settings.json` (sezione `Values`) nelle variabili d'ambiente di una Azure Function, nel formato *Advanced edit* del portale Azure (`[{ "name", "value", "slotSetting" }]`) oppure `KEY=VALUE`. Le chiavi annidate vengono appiattite con `__` (o `:`), gli array con l'indice (`AllowedHosts__0`).
-- **Env → JSON**: il contrario. Accetta l'array del portale, un oggetto piatto o righe `KEY=VALUE`.
-- **Merge** (tab dedicato): unisce una *Base* (es. le variabili attuali su Azure) con degli *Aggiornamenti*. I valori diversi vengono sovrascritti, le chiavi nuove aggiunte, quelle esistenti mantenute (incluso `slotSetting`). Entrambi i pannelli accettano qualsiasi formato supportato; il confronto delle chiavi ignora maiuscole/minuscole e tratta `:` come `__`. Un pannello elenca le chiavi modificate e aggiunte, ognuna con un check (attivo di default): deselezionandolo la modifica non viene applicata e il risultato si aggiorna subito.
+**👉 [antoniod20.github.io/HandleJsonAzureFunction](https://antoniod20.github.io/HandleJsonAzureFunction/)**
 
-Tutti gli output hanno le chiavi in ordine alfabetico.
+Paginetta stile WinMerge per passare dagli `appsettings.json` / `local.settings.json` di una Azure Function alle variabili d'ambiente da impostare su Azure, e viceversa.
 
-Tutto avviene nel browser: nessun dato viene inviato altrove.
+![Tab Merge: base, aggiornamenti, blacklist, risultato con le righe evidenziate e lista delle modifiche](screenshot.jpg)
+
+## Funzionalità
+
+### Converti
+- **JSON → Env**: `appsettings.json` o `local.settings.json` diventano le variabili per l'*Advanced edit* del portale Azure (`[{ "name", "value", "slotSetting" }]`) oppure righe `KEY=VALUE`. Le sezioni annidate vengono appiattite con `__` (o `:`, solo Windows), gli array con l'indice (`AllowedHosts__0`).
+  Da `local.settings.json` vengono presi `Values` e `ConnectionStrings`; queste ultime diventano `ConnectionStrings__<nome>`, che `GetConnectionString` in .NET legge normalmente.
+- **Env → JSON**: il contrario. Accetta l'array del portale, un oggetto piatto o righe `KEY=VALUE`. Avvisa quando una chiave è sia valore sia sezione (`Logging` e `Logging__Level`), cosa impossibile in JSON, e quando ci sono chiavi duplicate.
+- **Ripristina tipi**: nel JSON rimette `true`/`false` e i numeri, ma solo se il valore resta identico (`1.10`, `007` o `1e5` restano stringhe).
+
+### Merge
+- Unisce una **Base** (es. le variabili attuali su Azure) con degli **Aggiornamenti**: i valori diversi vengono sovrascritti, le chiavi nuove aggiunte, le altre mantenute (incluso `slotSetting`). Entrambi i pannelli accettano qualsiasi formato supportato. Il confronto delle chiavi ignora maiuscole/minuscole e tratta `:` come `__`, come fa .NET.
+- **Blacklist**: chiavi che il merge non tocca mai, né modificandole né aggiungendole (per esempio per non portare in produzione `AzureWebJobsStorage=UseDevelopmentStorage=true`). Una chiave per riga, `*` come jolly (`WEBSITE_*`), `#` per i commenti. Un nome protegge anche le sue sottochiavi: `Database` protegge `Database__ConnectionString`.
+- Il **Risultato** evidenzia le righe modificate e aggiunte rispetto alla base. Nella lista **Modifiche** ogni voce ha una spunta: togliendola la modifica non viene applicata. Le chiavi bloccate dalla blacklist sono elencate a parte.
+
+Tutti gli output hanno le chiavi in ordine alfabetico. Formato, separatore, ultimo tab e blacklist vengono ricordati nel browser; il testo incollato no.
+
+## Privacy e sicurezza
+
+Tutto avviene nel browser: nessun server, nessun dato inviato altrove. La pagina ha una Content-Security-Policy che vieta qualsiasi connessione verso l'esterno e permette di eseguire solo i file del sito stesso (`core.js`, `app.js`).
+
+## Struttura
+
+| File | Contenuto |
+|---|---|
+| `index.html` | markup della pagina |
+| `style.css` | stile (tema chiaro/scuro automatico) |
+| `core.js` | logica di conversione e merge, senza DOM: usata dalla pagina e dai test |
+| `app.js` | interfaccia |
+| `tests/` | test con il test runner di Node |
+
+## Sviluppo
+
+Test (Node 20 o superiore, nessuna dipendenza da installare), eseguiti anche da GitHub Actions a ogni push:
+
+```bash
+node --test
+```
+
+Per provare la pagina in locale serve un server statico, per esempio:
+
+```bash
+python -m http.server 8000
+```
+
+Il sito è pubblicato con GitHub Pages dal branch `main`, cartella `/ (root)`.
