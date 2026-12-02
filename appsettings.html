@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No network access and no inline code: only this site's own files can run -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>AppSettings ⇄ Azure Env</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="core.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="home-link" href="index.html" aria-label="Torna al toolkit">← Toolkit</a>
+  <h1><img src="favicon.svg" alt="">AppSettings ⇄ Azure Environment Variables</h1>
+  <nav class="tabs" role="tablist" aria-label="Modalità">
+    <button role="tab" id="tab-convert" aria-controls="convert-view" aria-selected="true" data-tab="convert-view">Converti</button>
+    <button role="tab" id="tab-merge" aria-controls="merge-view" aria-selected="false" tabindex="-1" data-tab="merge-view">Merge</button>
+  </nav>
+  <label class="only-convert">Formato destra
+    <select id="format">
+      <option value="azure">Azure Portal (Advanced edit)</option>
+      <option value="env">KEY=VALUE</option>
+    </select>
+  </label>
+  <label>Separatore
+    <select id="sep">
+      <option value="__">__ (Linux / Windows)</option>
+      <option value=":">: (solo Windows)</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="inferTypes"> Ripristina tipi (bool/numeri) nel JSON</label>
+</header>
+
+<p id="tab-help" class="sr-only">Nelle aree di testo il tasto Tab inserisce due spazi: premi Esc e poi Tab per passare al controllo successivo.</p>
+
+<main id="convert-view" role="tabpanel" aria-labelledby="tab-convert">
+  <section class="pane">
+    <div class="pane-head"><label for="left">appsettings.json / local.settings.json</label>
+      <div class="tools"><button data-copy="left" aria-label="Copia il JSON">Copia</button><button data-clear="left" aria-label="Pulisci il JSON">Pulisci</button></div>
+    </div>
+    <div class="editor"><div class="lines" id="left-lines" aria-hidden="true">1</div>
+      <div class="text"><textarea id="left" spellcheck="false" aria-describedby="tab-help"></textarea></div></div>
+  </section>
+
+  <div class="actions">
+    <button id="toEnv">JSON → Env&nbsp;&nbsp;▶</button>
+    <button id="toJson">◀&nbsp;&nbsp;Env → JSON</button>
+  </div>
+
+  <section class="pane">
+    <div class="pane-head"><label for="right">Variabili d'ambiente Azure</label>
+      <div class="tools"><button data-copy="right" aria-label="Copia le variabili">Copia</button><button data-clear="right" aria-label="Pulisci le variabili">Pulisci</button></div>
+    </div>
+    <div class="editor"><div class="lines" id="right-lines" aria-hidden="true">1</div>
+      <div class="text"><textarea id="right" spellcheck="false" aria-describedby="tab-help"></textarea></div></div>
+  </section>
+</main>
+
+<main id="merge-view" role="tabpanel" aria-labelledby="tab-merge" hidden>
+  <section class="pane">
+    <div class="pane-head"><label for="base">Base (es. quello attuale su Azure)</label>
+      <div class="tools"><button data-copy="base" aria-label="Copia la base">Copia</button><button data-clear="base" aria-label="Pulisci la base">Pulisci</button></div>
+    </div>
+    <div class="editor"><div class="lines" id="base-lines" aria-hidden="true">1</div>
+      <div class="text"><textarea id="base" spellcheck="false" aria-describedby="tab-help" placeholder="appsettings.json, local.settings.json, array Azure Portal o KEY=VALUE"></textarea></div></div>
+  </section>
+  <section class="pane">
+    <div class="pane-head"><label for="upd">Aggiornamenti (valori da applicare)</label>
+      <div class="tools"><button data-copy="upd" aria-label="Copia gli aggiornamenti">Copia</button><button data-clear="upd" aria-label="Pulisci gli aggiornamenti">Pulisci</button></div>
+    </div>
+    <div class="editor"><div class="lines" id="upd-lines" aria-hidden="true">1</div>
+      <div class="text"><textarea id="upd" spellcheck="false" aria-describedby="tab-help" placeholder="appsettings.json, local.settings.json, array Azure Portal o KEY=VALUE"></textarea></div></div>
+  </section>
+  <section class="pane">
+    <div class="pane-head"><label for="blacklist">Blacklist (mai sovrascritte)</label></div>
+    <p class="hint" id="blacklist-help">Una chiave per riga, <code>*</code> come jolly; un nome protegge anche le sue sottochiavi. Non vengono né modificate né aggiunte.</p>
+    <div class="editor"><div class="lines" id="blacklist-lines" aria-hidden="true">1</div>
+      <div class="text"><textarea id="blacklist" spellcheck="false" aria-describedby="blacklist-help tab-help"></textarea></div></div>
+  </section>
+
+  <div class="merge-bar">
+    <label>Formato risultato
+      <select id="mergeFormat">
+        <option value="same">Come la base</option>
+        <option value="azure">Azure Portal (Advanced edit)</option>
+        <option value="env">KEY=VALUE</option>
+        <option value="json">JSON (appsettings)</option>
+      </select>
+    </label>
+    <button id="doMerge">▼&nbsp;&nbsp;Merge&nbsp;&nbsp;▼</button>
+  </div>
+
+  <section class="pane result">
+    <div class="pane-head"><label for="out">Risultato</label>
+      <div class="legend" aria-hidden="true"><span class="mod">modificata</span><span class="add">aggiunta</span></div>
+      <div class="tools"><button data-copy="out" aria-label="Copia il risultato">Copia</button><button data-clear="out" aria-label="Pulisci il risultato">Pulisci</button></div>
+    </div>
+    <div class="editor"><div class="lines" id="out-lines" aria-hidden="true">1</div>
+      <div class="text"><div class="backdrop" aria-hidden="true"><div class="marks" id="out-marks"></div></div>
+        <textarea id="out" spellcheck="false" aria-describedby="tab-help"></textarea></div></div>
+  </section>
+  <section class="pane">
+    <div class="pane-head"><h2 id="changes-title">Modifiche</h2>
+      <div class="tools"><button data-all="1" aria-label="Applica tutte le modifiche">Tutte</button><button data-all="0" aria-label="Non applicare nessuna modifica">Nessuna</button></div>
+    </div>
+    <div class="changes" id="changes" role="group" aria-labelledby="changes-title"><span class="muted">Nessun merge eseguito.</span></div>
+  </section>
+</main>
+
+<footer id="status" role="status" aria-live="polite">Incolla il JSON a sinistra o le variabili a destra e premi un pulsante.</footer>
+</body>
+</html>

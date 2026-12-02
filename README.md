@@ -1,14 +1,17 @@
-# AppSettings ⇄ Azure Environment Variables
+# Toolkit
 
 [![Test](https://github.com/antoniod20/HandleJsonAzureFunction/actions/workflows/test.yml/badge.svg)](https://github.com/antoniod20/HandleJsonAzureFunction/actions/workflows/test.yml)
 
 **👉 [antoniod20.github.io/HandleJsonAzureFunction](https://antoniod20.github.io/HandleJsonAzureFunction/)**
 
-Paginetta stile WinMerge per passare dagli `appsettings.json` / `local.settings.json` di una Azure Function alle variabili d'ambiente da impostare su Azure, e viceversa.
+Raccolta di piccoli strumenti che girano interamente nel browser. La homepage elenca gli strumenti disponibili:
+
+- **[AppSettings ⇄ Azure Env](#appsettings--azure-env)**: paginetta stile WinMerge per passare dagli `appsettings.json` / `local.settings.json` di una Azure Function alle variabili d'ambiente da impostare su Azure, e viceversa.
+- **[Unisci PDF](#unisci-pdf)**: unisce più PDF in un unico file.
+
+## AppSettings ⇄ Azure Env
 
 ![Tab Merge: base, aggiornamenti, blacklist, risultato con le righe evidenziate e lista delle modifiche](screenshot.jpg)
-
-## Funzionalità
 
 ### Converti
 - **JSON → Env**: `appsettings.json` o `local.settings.json` diventano le variabili per l'*Advanced edit* del portale Azure (`[{ "name", "value", "slotSetting" }]`) oppure righe `KEY=VALUE`. Le sezioni annidate vengono appiattite con `__` (o `:`, solo Windows), gli array con l'indice (`AllowedHosts__0`).
@@ -23,18 +26,30 @@ Paginetta stile WinMerge per passare dagli `appsettings.json` / `local.settings.
 
 Tutti gli output hanno le chiavi in ordine alfabetico. Formato, separatore, ultimo tab e blacklist vengono ricordati nel browser; il testo incollato no.
 
+## Unisci PDF
+
+- Carica più PDF con *Scegli file…* o trascinandoli nella pagina.
+- Riordinali con le frecce ↑ ↓ e togli quelli che non servono con ✕. I file non leggibili (danneggiati o protetti da password) vengono segnalati ed esclusi.
+- *Unisci e scarica* crea un unico PDF con tutte le pagine nell'ordine della lista e lo scarica con il nome scelto.
+
+Usa [pdf-lib](https://pdf-lib.js.org/) 1.17.1 (licenza MIT), copiata in `vendor/` perché la CSP non permette di caricare script da CDN.
+
 ## Privacy e sicurezza
 
-Tutto avviene nel browser: nessun server, nessun dato inviato altrove. La pagina ha una Content-Security-Policy che vieta qualsiasi connessione verso l'esterno e permette di eseguire solo i file del sito stesso (`core.js`, `app.js`).
+Tutto avviene nel browser: nessun server, nessun dato inviato altrove. Ogni pagina ha una Content-Security-Policy che vieta qualsiasi connessione verso l'esterno e permette di eseguire solo i file del sito stesso.
 
 ## Struttura
 
 | File | Contenuto |
 |---|---|
-| `index.html` | markup della pagina |
-| `style.css` | stile (tema chiaro/scuro automatico) |
+| `index.html` | homepage del toolkit |
+| `style.css` | stile comune (tema chiaro/scuro automatico) e layout del convertitore |
+| `toolkit.css` | stile della homepage e dell'unione PDF |
+| `appsettings.html` | markup del convertitore AppSettings ⇄ Azure Env |
 | `core.js` | logica di conversione e merge, senza DOM: usata dalla pagina e dai test |
-| `app.js` | interfaccia |
+| `app.js` | interfaccia del convertitore |
+| `pdf-merge.html`, `pdf-merge.js` | unione PDF |
+| `vendor/` | pdf-lib con la sua licenza |
 | `tests/` | test con il test runner di Node |
 
 ## Sviluppo
