@@ -24,7 +24,7 @@ Raccolta di piccoli strumenti che girano interamente nel browser. La homepage el
 - **Blacklist**: chiavi che il merge non tocca mai, né modificandole né aggiungendole (per esempio per non portare in produzione `AzureWebJobsStorage=UseDevelopmentStorage=true`). Una chiave per riga, `*` come jolly (`WEBSITE_*`), `#` per i commenti. Un nome protegge anche le sue sottochiavi: `Database` protegge `Database__ConnectionString`.
 - Il **Risultato** evidenzia le righe modificate e aggiunte rispetto alla base. Nella lista **Modifiche** ogni voce ha una spunta: togliendola la modifica non viene applicata. Le chiavi bloccate dalla blacklist sono elencate a parte.
 
-Tutti gli output hanno le chiavi in ordine alfabetico. Formato, separatore, ultimo tab e blacklist vengono ricordati nel browser; il testo incollato no.
+Tutti gli output hanno le chiavi in ordine alfabetico. Formato, separatore, ultimo tab e blacklist vengono ricordati nel browser solo se si accetta il banner del consenso; il testo incollato mai.
 
 ## Unisci PDF
 
@@ -38,6 +38,11 @@ Usa [pdf-lib](https://pdf-lib.js.org/) 1.17.1 (licenza MIT), copiata in `vendor/
 
 Tutto avviene nel browser: nessun server, nessun dato inviato altrove. Ogni pagina ha una Content-Security-Policy che vieta qualsiasi connessione verso l'esterno e permette di eseguire solo i file del sito stesso.
 
+- **Nessun cookie** e nessuno strumento di statistica o pubblicità.
+- **Nessuna risorsa di terze parti**: niente Google Fonts né CDN. I testi usano i font di sistema (Segoe UI, Consolas…), pdf-lib è in `vendor/`, e la CSP blocca comunque ogni richiesta esterna, font compresi.
+- **Consenso**: le preferenze del convertitore finiscono nel `localStorage` solo dopo aver premuto *Accetta* nel banner; *Rifiuta* (o la revoca dalla pagina privacy) cancella quanto salvato. Viene rimossa solo la chiave del sito, perché su GitHub Pages tutti i progetti dello stesso account condividono l'origine.
+- **[Informativa privacy](privacy.html)** (artt. 13-14 GDPR): spiega che l'unico trattamento è quello di GitHub Pages come hosting (indirizzo IP nei log), descrive lo storage locale e permette di cambiare la scelta.
+
 ## Struttura
 
 | File | Contenuto |
@@ -49,6 +54,8 @@ Tutto avviene nel browser: nessun server, nessun dato inviato altrove. Ogni pagi
 | `core.js` | logica di conversione e merge, senza DOM: usata dalla pagina e dai test |
 | `app.js` | interfaccia del convertitore |
 | `pdf-merge.html`, `pdf-merge.js` | unione PDF |
+| `consent.js` | banner e gestione del consenso allo storage locale |
+| `privacy.html`, `privacy.js` | informativa privacy e modifica del consenso |
 | `vendor/` | pdf-lib con la sua licenza |
 | `tests/` | test con il test runner di Node |
 

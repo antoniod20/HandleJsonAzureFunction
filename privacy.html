@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No network access and no inline code: only this site's own files can run -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Informativa privacy</title>
+<link rel="icon" type="image/svg+xml" href="toolkit.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="toolkit.css">
+<script src="consent.js" defer></script>
+<script src="privacy.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="home-link" href="index.html" aria-label="Torna al toolkit">← Toolkit</a>
+  <h1><img src="toolkit.svg" alt="">Informativa privacy</h1>
+</header>
+
+<main class="page prose">
+  <p class="lead">Ultimo aggiornamento: 10 dicembre 2026. Informativa ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR) e dell'art. 122 del Codice privacy.</p>
+
+  <h2>In breve</h2>
+  <ul>
+    <li>Il sito <strong>non raccoglie dati personali</strong>: tutto ciò che incolli o carichi (JSON, variabili, PDF) viene elaborato solo nel tuo browser e non viene mai inviato.</li>
+    <li>Il sito <strong>non usa cookie</strong>, né propri né di terze parti, né strumenti di statistica o pubblicità.</li>
+    <li>Il sito <strong>non carica nulla da altri server</strong>: font, script e immagini sono tutti ospitati qui. I testi usano i font già installati sul tuo dispositivo (niente Google Fonts). Una Content-Security-Policy impedisce alle pagine qualsiasi connessione esterna.</li>
+    <li>Solo se lo accetti, il browser ricorda le impostazioni del convertitore.</li>
+  </ul>
+
+  <h2>Titolare del trattamento</h2>
+  <p>Il titolare è il gestore del sito, l'utente GitHub <strong>antoniod20</strong>. Per qualsiasi richiesta puoi scrivere aprendo una segnalazione nel <a href="https://github.com/antoniod20/HandleJsonAzureFunction/issues" rel="noreferrer">repository del progetto</a>.</p>
+
+  <h2>Hosting: GitHub Pages</h2>
+  <p>Il sito è ospitato da GitHub Pages (GitHub, Inc., USA). Come qualsiasi server web, quando apri una pagina GitHub riceve l'indirizzo IP e i dati tecnici della richiesta (browser, pagina richiesta, data e ora) e, secondo la propria documentazione, li registra per finalità di sicurezza e funzionamento del servizio. Questi dati non sono accessibili al titolare del sito. Base giuridica: legittimo interesse a rendere disponibile il sito in modo sicuro (art. 6.1.f GDPR). Il trasferimento verso gli Stati Uniti e i tempi di conservazione sono regolati dall'<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">informativa privacy di GitHub</a>; vedi anche la <a href="https://docs.github.com/pages/getting-started-with-github-pages/about-github-pages#data-collection" rel="noreferrer">raccolta dati di GitHub Pages</a>.</p>
+
+  <h2>Memorizzazione nel browser</h2>
+  <p>Il sito non imposta cookie. Usa il <code>localStorage</code> del browser, che resta sul tuo dispositivo e non viene trasmesso, per:</p>
+  <ul>
+    <li><code>toolkit:consent</code>: la tua scelta sul banner del consenso, così non ti viene richiesta a ogni visita. È strettamente necessaria e non richiede consenso.</li>
+    <li><code>appsettings-env:prefs</code>: <strong>solo se accetti</strong>, le opzioni del convertitore (formato, separatore, ultimo tab, blacklist). Il testo incollato non viene mai salvato. Se rifiuti o revochi il consenso, viene cancellato.</li>
+  </ul>
+  <p>Puoi cancellare tutto anche dalle impostazioni del browser (dati dei siti).</p>
+
+  <div class="consent-status">
+    <p>Scelta attuale: <strong id="consentState">—</strong></p>
+    <div><button class="btn secondary" id="deny">Rifiuta / revoca</button><button class="btn" id="grant">Accetta</button></div>
+  </div>
+
+  <h2>I tuoi diritti</h2>
+  <p>Puoi esercitare i diritti previsti dagli artt. 15–22 GDPR (accesso, rettifica, cancellazione, limitazione, opposizione) contattando il titolare come indicato sopra; per i dati registrati da GitHub, rivolgiti direttamente a GitHub. Puoi inoltre proporre reclamo al <a href="https://www.garanteprivacy.it" rel="noreferrer">Garante per la protezione dei dati personali</a>.</p>
+</main>
+</body>
+</html>

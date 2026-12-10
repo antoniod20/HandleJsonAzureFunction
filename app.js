@@ -22,10 +22,13 @@ const DEFAULT_BLACKLIST = [
   "WEBSITE_*",
 ].join("\n");
 
+// stored only with the visitor's consent (consent.js)
 function loadPrefs() {
+  if (!Consent.allowed()) return {};
   try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { return {}; }
 }
 function savePrefs() {
+  if (!Consent.allowed()) return;
   const tab = document.querySelector('[role="tab"][aria-selected="true"]');
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify({
@@ -258,6 +261,8 @@ setSelect($("mergeFormat"), prefs.mergeFormat);
 $("inferTypes").checked = !!prefs.inferTypes;
 $("blacklist").value = typeof prefs.blacklist === "string" ? prefs.blacklist : DEFAULT_BLACKLIST;
 selectTab(tabs.find(t => t.dataset.tab === prefs.tab) || tabs[0]);
+document.addEventListener("consentchange", savePrefs); // accepting saves the current options right away
+Consent.showBanner();
 
 left.value = JSON.stringify({
   IsEncrypted: false,
