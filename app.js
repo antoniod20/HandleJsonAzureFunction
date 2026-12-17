@@ -181,7 +181,7 @@ function renderChanges() {
     changes.forEach((c, i) => {
       const cb = el("input", { type: "checkbox", checked: c.enabled });
       cb.dataset.i = i;
-      const lock = el("button", { type: "button", className: "to-blacklist", textContent: "🔒",
+      const lock = el("button", { type: "button", className: "key-action to-blacklist", textContent: "🔒",
         title: `Aggiungi ${c.name} alla blacklist` });
       lock.setAttribute("aria-label", lock.title);
       lock.dataset.i = i;
@@ -191,24 +191,36 @@ function renderChanges() {
   }
   if (blocked.length) {
     nodes.push(el("h3", { textContent: "Protette dalla blacklist (ignorate)" }));
-    blocked.forEach(c => nodes.push(el("div", { className: "lock", textContent: "🔒 " + describe(c).slice(2) })));
+    const blText = $("blacklist").value;
+    blocked.forEach((c, i) => {
+      // unlocking only removes the line naming this key: wildcards/sections must be edited by hand
+      const broad = Core.blacklistRules(blText, c.name).filter(r => !r.exact).map(r => r.pattern);
+      const unlock = el("button", { type: "button", className: "key-action unlock", textContent: "🔓",
+        title: broad.length ? `Protetta da ${broad.join(", ")}: modifica la blacklist a mano` : `Sblocca ${c.name}` });
+      unlock.setAttribute("aria-label", unlock.title);
+      if (broad.length) unlock.setAttribute("aria-disabled", "true");
+      unlock.dataset.i = i;
+      nodes.push(el("div", { className: "item" }, el("div", { className: "lock", textContent: "🔒 " + describe(c).slice(2) }), unlock));
+    });
   }
   box.replaceChildren(...nodes);
 }
 
-// 🔒 on a change: protect that key from now on and recompute the merge
+// 🔒 on a change protects that key, 🔓 on a protected one releases it; then the merge is recomputed
 $("changes").addEventListener("click", e => {
-  const btn = e.target.closest(".to-blacklist");
+  const btn = e.target.closest(".key-action");
   if (!btn) return;
-  const { name } = mergeState.changes[btn.dataset.i];
+  const locking = btn.classList.contains("to-blacklist");
+  const { name } = (locking ? mergeState.changes : mergeState.protected)[btn.dataset.i];
+  if (btn.getAttribute("aria-disabled") === "true") return setStatus(`${name} non si può sbloccare da qui: è ${btn.title.replace(/^P/, "p")}.`, "warn");
   const bl = $("blacklist");
-  bl.value = Core.addToBlacklist(bl.value, name);
+  bl.value = locking ? Core.addToBlacklist(bl.value, name) : Core.removeFromBlacklist(bl.value, name);
   updateLines(bl);
-  bl.scrollTop = bl.scrollHeight;
+  if (locking) bl.scrollTop = bl.scrollHeight;
   savePrefs();
   doMerge({ keepChoices: true });
   $("changes").focus(); // the button is gone after the re-render
-  status.textContent = `${name} aggiunta alla blacklist. ` + status.textContent;
+  status.textContent = `${name} ${locking ? "aggiunta alla" : "tolta dalla"} blacklist. ` + status.textContent;
 });
 
 $("changes").addEventListener("change", e => {

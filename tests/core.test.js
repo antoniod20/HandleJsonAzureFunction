@@ -92,6 +92,15 @@ test("addToBlacklist appends a key only when not already covered", () => {
   assert.equal(Core.addToBlacklist("Database", "Database:Timeout"), "Database");
 });
 
+test("removeFromBlacklist drops only the exact key lines", () => {
+  const text = "# keep me\nA\ndb:timeout  # note\nWEBSITE_*\nDb";
+  assert.equal(Core.removeFromBlacklist(text, "A"), "# keep me\ndb:timeout  # note\nWEBSITE_*\nDb");
+  assert.equal(Core.removeFromBlacklist(text, "Db__Timeout"), "# keep me\nA\nWEBSITE_*\nDb");
+  assert.equal(Core.removeFromBlacklist(text, "WEBSITE_X"), text);
+  assert.deepEqual(Core.blacklistRules(text, "Db__Timeout").map(r => [r.pattern, r.exact]), [["db:timeout", true], ["Db", false]]);
+  assert.deepEqual(Core.blacklistRules(text, "Other"), []);
+});
+
 test("merge: modifies, adds, keeps unchanged, never touches protected keys", () => {
   const base = Core.readSettings("A=1\nB=2\nAzureWebJobsStorage=prod", "__");
   const upd = Core.readSettings("b=3\nC=4\nAzureWebJobsStorage=UseDevelopmentStorage=true\nSecret__X=1\nA=1", "__");

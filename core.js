@@ -253,6 +253,21 @@
     return (body ? body + "\n" : "") + name;
   }
 
+  // blacklist lines that protect the key: { line, pattern, exact } (exact = the line is the key itself)
+  function blacklistRules(text, name) {
+    const nk = normKey(name);
+    return text.split(/\r?\n/)
+      .map((l, line) => ({ line, pattern: l.replace(/#.*/, "").trim() }))
+      .filter(r => r.pattern && isProtected(name, parseBlacklist(r.pattern)))
+      .map(r => ({ ...r, exact: normKey(r.pattern) === nk }));
+  }
+
+  // removes only the lines naming exactly this key; wildcards and sections are left alone
+  function removeFromBlacklist(text, name) {
+    const drop = new Set(blacklistRules(text, name).filter(r => r.exact).map(r => r.line));
+    return text.split(/\r?\n/).filter((_, i) => !drop.has(i)).join("\n");
+  }
+
   /* ---------- merge ---------- */
   // Diff of the updates against the base. Protected keys are never modified nor added.
   function computeMerge(base, upd, patterns = [], previous = null) {
@@ -308,7 +323,7 @@
 
   return {
     compareKeys, normKey, sortKeys, stripJsonComments, flatten, isLocalSettings, parseEnvText, inferValue,
-    unflatten, formatEnv, readSettings, formatItems, jsonToEnv, envToJson, parseBlacklist, isProtected, addToBlacklist,
+    unflatten, formatEnv, readSettings, formatItems, jsonToEnv, envToJson, parseBlacklist, isProtected, addToBlacklist, blacklistRules, removeFromBlacklist,
     computeMerge, applyChanges, lineDiff,
   };
 });

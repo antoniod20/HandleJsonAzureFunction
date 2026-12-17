@@ -77,10 +77,11 @@ textarea { position: relative; flex: 1; border: none; outline: none; resize: non
 .changes h3 { font-family: "Segoe UI", system-ui, sans-serif; font-size: 12px; color: var(--muted); margin: 8px 0 2px; font-weight: 600; }
 .changes h3:first-child { margin-top: 0; }
 .changes .item { display: flex; align-items: flex-start; gap: 4px; }
-.changes .item .row { flex: 1; min-width: 0; }
-.changes .to-blacklist { flex: none; background: none; border: 1px solid transparent; border-radius: 3px; cursor: pointer; font-size: 11px; line-height: 1; padding: 3px 4px; opacity: .45; }
-.changes .item:hover .to-blacklist, .changes .to-blacklist:focus-visible { opacity: 1; }
-.changes .to-blacklist:hover { border-color: var(--border); background: var(--gutter); }
+.changes .item .row, .changes .item .lock { flex: 1; min-width: 0; }
+.changes .key-action { flex: none; background: none; border: 1px solid transparent; border-radius: 3px; cursor: pointer; font-size: 11px; line-height: 1; padding: 3px 4px; opacity: .45; }
+.changes .item:hover .key-action, .changes .key-action:focus-visible { opacity: 1; }
+.changes .key-action[aria-disabled="true"] { cursor: not-allowed; filter: grayscale(1); }
+.changes .key-action:hover { border-color: var(--border); background: var(--gutter); }
 .changes:focus { outline: none; }
 .changes .row { display: flex; align-items: flex-start; gap: 6px; padding: 2px 0; cursor: pointer; }
 .changes .row input { margin: 3px 0 0; cursor: pointer; }
