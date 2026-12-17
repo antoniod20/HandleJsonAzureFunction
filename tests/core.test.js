@@ -85,6 +85,13 @@ test("blacklist: wildcards, sections, case and ':' are handled", () => {
   assert.ok(!Core.isProtected("MyWEBSITE_X", p));
 });
 
+test("addToBlacklist appends a key only when not already covered", () => {
+  assert.equal(Core.addToBlacklist("A\n\n", "B__C"), "A\nB__C");
+  assert.equal(Core.addToBlacklist("", "B"), "B");
+  assert.equal(Core.addToBlacklist("WEBSITE_*", "website_x"), "WEBSITE_*");
+  assert.equal(Core.addToBlacklist("Database", "Database:Timeout"), "Database");
+});
+
 test("merge: modifies, adds, keeps unchanged, never touches protected keys", () => {
   const base = Core.readSettings("A=1\nB=2\nAzureWebJobsStorage=prod", "__");
   const upd = Core.readSettings("b=3\nC=4\nAzureWebJobsStorage=UseDevelopmentStorage=true\nSecret__X=1\nA=1", "__");

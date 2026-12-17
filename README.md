@@ -22,7 +22,7 @@ Raccolta di piccoli strumenti che girano interamente nel browser. La homepage el
 ### Merge
 - Unisce una **Base** (es. le variabili attuali su Azure) con degli **Aggiornamenti**: i valori diversi vengono sovrascritti, le chiavi nuove aggiunte, le altre mantenute (incluso `slotSetting`). Entrambi i pannelli accettano qualsiasi formato supportato. Il confronto delle chiavi ignora maiuscole/minuscole e tratta `:` come `__`, come fa .NET.
 - **Blacklist**: chiavi che il merge non tocca mai, né modificandole né aggiungendole (per esempio per non portare in produzione `AzureWebJobsStorage=UseDevelopmentStorage=true`). Una chiave per riga, `*` come jolly (`WEBSITE_*`), `#` per i commenti. Un nome protegge anche le sue sottochiavi: `Database` protegge `Database__ConnectionString`.
-- Il **Risultato** evidenzia le righe modificate e aggiunte rispetto alla base. Nella lista **Modifiche** ogni voce ha una spunta: togliendola la modifica non viene applicata. Le chiavi bloccate dalla blacklist sono elencate a parte.
+- Il **Risultato** evidenzia le righe modificate e aggiunte rispetto alla base. Nella lista **Modifiche** ogni voce ha una spunta: togliendola la modifica non viene applicata. Il pulsante 🔒 accanto a ogni voce aggiunge quella chiave alla blacklist e ricalcola subito il merge. Le chiavi bloccate dalla blacklist sono elencate a parte.
 
 Tutti gli output hanno le chiavi in ordine alfabetico. Formato, separatore, ultimo tab e blacklist vengono ricordati nel browser solo se si accetta il banner del consenso; il testo incollato mai.
 

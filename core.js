@@ -246,6 +246,13 @@
   }
   const isProtected = (name, patterns) => patterns.some(rx => rx.test(normKey(name)));
 
+  // appends the key as a new line, unless the blacklist already covers it
+  function addToBlacklist(text, name) {
+    if (isProtected(name, parseBlacklist(text))) return text;
+    const body = text.replace(/\s+$/, "");
+    return (body ? body + "\n" : "") + name;
+  }
+
   /* ---------- merge ---------- */
   // Diff of the updates against the base. Protected keys are never modified nor added.
   function computeMerge(base, upd, patterns = [], previous = null) {
@@ -301,7 +308,7 @@
 
   return {
     compareKeys, normKey, sortKeys, stripJsonComments, flatten, isLocalSettings, parseEnvText, inferValue,
-    unflatten, formatEnv, readSettings, formatItems, jsonToEnv, envToJson, parseBlacklist, isProtected,
+    unflatten, formatEnv, readSettings, formatItems, jsonToEnv, envToJson, parseBlacklist, isProtected, addToBlacklist,
     computeMerge, applyChanges, lineDiff,
   };
 });

@@ -181,7 +181,12 @@ function renderChanges() {
     changes.forEach((c, i) => {
       const cb = el("input", { type: "checkbox", checked: c.enabled });
       cb.dataset.i = i;
-      nodes.push(el("label", { className: `row ${c.type}` }, cb, el("span", { textContent: describe(c) })));
+      const lock = el("button", { type: "button", className: "to-blacklist", textContent: "🔒",
+        title: `Aggiungi ${c.name} alla blacklist` });
+      lock.setAttribute("aria-label", lock.title);
+      lock.dataset.i = i;
+      nodes.push(el("div", { className: "item" },
+        el("label", { className: `row ${c.type}` }, cb, el("span", { textContent: describe(c) })), lock));
     });
   }
   if (blocked.length) {
@@ -190,6 +195,21 @@ function renderChanges() {
   }
   box.replaceChildren(...nodes);
 }
+
+// 🔒 on a change: protect that key from now on and recompute the merge
+$("changes").addEventListener("click", e => {
+  const btn = e.target.closest(".to-blacklist");
+  if (!btn) return;
+  const { name } = mergeState.changes[btn.dataset.i];
+  const bl = $("blacklist");
+  bl.value = Core.addToBlacklist(bl.value, name);
+  updateLines(bl);
+  bl.scrollTop = bl.scrollHeight;
+  savePrefs();
+  doMerge({ keepChoices: true });
+  $("changes").focus(); // the button is gone after the re-render
+  status.textContent = `${name} aggiunta alla blacklist. ` + status.textContent;
+});
 
 $("changes").addEventListener("change", e => {
   if (!e.target.dataset.i) return;
